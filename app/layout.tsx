@@ -29,7 +29,7 @@ export const metadata: Metadata = {
       "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.",
     images: [
       {
-        url: "/api/og/sample-linkedin-poet?format=wide&v=2",
+        url: "/og/home.png",
         width: 1200,
         height: 630,
         alt: "RoastErr report card showing a 40/100 score, grade D-, and a cited resume burn.",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
       "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.",
     images: [
       {
-        url: "/api/og/sample-linkedin-poet?format=wide&v=2",
+        url: "/og/home.png",
         width: 1200,
         height: 630,
         alt: "RoastErr report card showing a 40/100 score, grade D-, and a cited resume burn.",

@@ -52,13 +52,13 @@ export function ShareBar({ report }: { report: Report }) {
 
       <div className="share-preview">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/api/og/${report.slug}?format=wide`} alt="Share card preview" loading="lazy" />
+        <img src={`/og/r/${report.slug}?format=wide`} alt="Share card preview" loading="lazy" />
       </div>
 
       <div className="share-actions">
         <a
           className="btn btn-ember"
-          href={`/api/og/${report.slug}?format=square&download=1`}
+          href={`/og/r/${report.slug}?format=square&download=1`}
           download
         >
           <Download size={15} aria-hidden="true" /> Download card

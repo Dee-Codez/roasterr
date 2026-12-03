@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/og/[slug]": ["./assets/**/*"],
   },
+  async rewrites() {
+    return [{ source: "/og/r/:slug", destination: "/api/og/:slug" }];
+  },
   turbopack: {
     rules: {
       "*.css": {

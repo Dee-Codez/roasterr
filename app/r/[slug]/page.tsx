@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = `${report.score}/100 — ${report.headline}`;
   const description = `${report.verdict} Grade: ${report.grade}. Worse than ${report.percentile}% of resumes.`;
-  const image = `/api/og/${slug}?format=wide`;
+  const image = `/og/r/${slug}?format=wide`;
+  const imageAlt = `RoastErr report card: ${report.score}/100, grade ${report.grade}. ${report.verdict}`;
 
   return {
     title,
@@ -26,13 +27,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "article",
-      images: [{ url: image, width: 1200, height: 630 }],
+      images: [{ url: image, width: 1200, height: 630, alt: imageAlt }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      images: [{ url: image, width: 1200, height: 630, alt: imageAlt }],
     },
   };
 }
