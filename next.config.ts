@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
     "/api/og/[slug]": ["./assets/**/*"],
   },
   async rewrites() {
-    return [{ source: "/og/r/:slug", destination: "/api/og/:slug" }];
+    return [
+      { source: "/og/r/:slug", destination: "/api/og/:slug" },
+      { source: "/launch", destination: "/" },
+    ];
   },
   turbopack: {
     rules: {
