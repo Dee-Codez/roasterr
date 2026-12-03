@@ -27,14 +27,29 @@ export const metadata: Metadata = {
     title: "RoastErr — Roast my resume",
     description:
       "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.",
-    images: ["/api/og/sample-linkedin-poet?format=wide"],
+    images: [
+      {
+        url: "/api/og/sample-linkedin-poet?format=wide&v=2",
+        width: 1200,
+        height: 630,
+        alt: "RoastErr report card showing a 40/100 score, grade D-, and a cited resume burn.",
+        type: "image/png",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "RoastErr — Roast my resume",
     description:
       "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.",
-    images: ["/api/og/sample-linkedin-poet?format=wide"],
+    images: [
+      {
+        url: "/api/og/sample-linkedin-poet?format=wide&v=2",
+        width: 1200,
+        height: 630,
+        alt: "RoastErr report card showing a 40/100 score, grade D-, and a cited resume burn.",
+      },
+    ],
   },
 };
 
