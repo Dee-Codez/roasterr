@@ -2,6 +2,8 @@
 
 **Roast my resume.** Upload a resume, get a score out of 100, a grade, and every lazy line quoted back to you.
 
+**Live:** https://roasterr-ten.vercel.app
+
 V1 of the viral loop: upload → roast → share card → friend checks their score.
 
 ## Run it
@@ -53,6 +55,13 @@ The `roasts` table, indexes, RLS policies and the `auth.users` foreign key are i
 Set `DATABASE_URL` to the **pooled** connection string from Supabase → Connect (the `aws-1-<region>.pooler.supabase.com:6543` host here; the direct `db.*` host is IPv6-only). The store uses Postgres automatically when `DATABASE_URL` is present, and falls back to `.data/reports` otherwise.
 
 Public reads are limited to `is_public = true and deleted_at is null`; owners can read and delete their own rows. Server writes connect with the database role, so they are not blocked by RLS. Auth is built into Supabase and email/OTP is enabled by default; `roasts.user_id` is ready for the account UI.
+
+## Deployment
+
+- **GitHub:** https://github.com/Dee-Codez/roasterr (private)
+- **Vercel:** https://roasterr-ten.vercel.app, linked to `main`; pushes auto-deploy.
+- **Vercel env:** `AI_PROVIDER`, `GROQ_API_KEY`, `GROQ_MODEL`, `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`.
+- Functions run in `syd1`, next to the Supabase `ap-southeast-2` database. The OG route traces `assets/` so the share-card fonts deploy with the function.
 
 ## Production notes
 
