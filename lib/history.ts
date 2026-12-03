@@ -4,6 +4,7 @@ export interface HistoryEntry {
   grade: string;
   headline: string;
   at: string;
+  deleteToken?: string;
 }
 
 const KEY = "roasterr:history";
@@ -60,4 +61,8 @@ export function removeHistory(slug: string): void {
   } catch {
     // ignore
   }
+}
+
+export function getDeleteToken(slug: string): string | null {
+  return readHistory().find((e) => e.slug === slug)?.deleteToken ?? null;
 }

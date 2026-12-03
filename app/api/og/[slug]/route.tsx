@@ -2,9 +2,17 @@ import { ImageResponse } from "next/og";
 import fs from "node:fs";
 import path from "node:path";
 import { getReport } from "@/lib/store";
-import type { Report } from "@/lib/types";
+import { percentileLabel, type Report } from "@/lib/types";
 
 export const runtime = "nodejs";
+
+const SITE_HOST = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://roasterr.debam.in").host;
+  } catch {
+    return "roasterr.debam.in";
+  }
+})();
 
 const FONT_PATH = path.join(process.cwd(), "assets", "InstrumentSerif-Regular.ttf");
 
@@ -259,9 +267,9 @@ function WideCard({ report }: { report: Report }) {
             color: "#6f675d",
           }}
         >
-          <div style={{ display: "flex" }}>roasterr.app</div>
+          <div style={{ display: "flex" }}>{SITE_HOST}</div>
           <div style={{ display: "flex" }}>
-            {`worse than ${report.percentile}% of resumes`}
+            {percentileLabel(report.score, report.percentile).toLowerCase()}
           </div>
         </div>
       </div>
@@ -430,8 +438,12 @@ function SquareCard({ report }: { report: Report }) {
             color: "#6f675d",
           }}
         >
-          <div style={{ display: "flex" }}>roasterr.app</div>
-          <div style={{ display: "flex" }}>{`worse than ${report.percentile}%`}</div>
+          <div style={{ display: "flex" }}>{SITE_HOST}</div>
+          <div style={{ display: "flex" }}>
+            {report.score >= 70
+              ? `better than ${100 - report.percentile}%`
+              : `worse than ${report.percentile}%`}
+          </div>
         </div>
       </div>
     </div>
@@ -465,7 +477,8 @@ export async function GET(
         ? [{ name: "Instrument", data: fontData, style: "normal", weight: 400 }]
         : [],
       headers: {
-        "cache-control": "public, max-age=31536000, immutable",
+        "cache-control":
+          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
         ...(download
           ? { "content-disposition": `attachment; filename="roasterr-${slug}.png"` }
           : {}),

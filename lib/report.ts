@@ -20,8 +20,9 @@ export function buildReport(opts: {
   tone: Tone;
   ai?: AiRoast | null;
   createdAt?: string;
+  pages?: number;
 }): Report {
-  const base = analyze(opts.text, opts.tone);
+  const base = analyze(opts.text, opts.tone, { pages: opts.pages });
   const ai = opts.ai;
 
   return {
@@ -32,10 +33,7 @@ export function buildReport(opts: {
     grade: base.grade,
     percentile: base.percentile,
     verdict: ai?.verdict?.trim() || base.verdict,
-    headline:
-      base.score >= 80
-        ? base.headline
-        : ai?.headline?.trim() || base.headline,
+    headline: ai?.headline?.trim() || base.headline,
     subscores: base.subscores,
     burns: ai?.burns?.length
       ? ai.burns.map((b, i) => ({

@@ -1,7 +1,7 @@
 import mammoth from "mammoth";
 import { extractText, getDocumentProxy } from "unpdf";
 
-export const MAX_BYTES = 5 * 1024 * 1024;
+export const MAX_BYTES = 4 * 1024 * 1024;
 export const MIN_CHARS = 120;
 export const MAX_CHARS = 20_000;
 
@@ -16,9 +16,9 @@ export function cleanText(input: string): string {
 
 export async function extractResume(
   file: File,
-): Promise<{ text: string; kind: "pdf" | "docx" | "text" }> {
+): Promise<{ text: string; kind: "pdf" | "docx" | "text"; pages?: number }> {
   if (file.size > MAX_BYTES) {
-    throw new Error("That file is over 5MB. A resume, not a memoir.");
+    throw new Error("That file is over 4MB. A resume, not a memoir.");
   }
 
   const name = file.name.toLowerCase();
@@ -39,7 +39,11 @@ export async function extractResume(
         "That PDF looks image-only. Export it as text (or paste the text) and try again.",
       );
     }
-    return { text: cleanText(text), kind: "pdf" };
+    return {
+      text: cleanText(text),
+      kind: "pdf",
+      pages: result.totalPages || undefined,
+    };
   }
 
   if (name.endsWith(".docx")) {

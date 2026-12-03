@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import type { Report } from "@/lib/types";
+import { percentileLabel, TONE_LABEL, type Report } from "@/lib/types";
 import { BurnCard } from "./burn-card";
 import { RecruiterScan } from "./recruiter-scan";
 import { ShareBar } from "./share-bar";
@@ -29,12 +29,6 @@ const SUBS = [
   { key: "ats", label: "ATS", max: 20 },
   { key: "credibility", label: "Credibility", max: 10 },
 ] as const;
-
-const TONE_LABEL: Record<string, string> = {
-  mild: "Mild",
-  savage: "Savage",
-  nightmare: "HR's Nightmare",
-};
 
 function dateLabel(iso: string): string {
   const d = new Date(iso);
@@ -85,7 +79,7 @@ export function ReportView({ report }: { report: Report }) {
                 <div className="score-den">/100</div>
               </div>
               <div className="percentile">
-                Worse than {report.percentile}% of resumes
+                {percentileLabel(report.score, report.percentile)}
               </div>
             </div>
             <div className="grade-stamp" aria-label={`Grade ${report.grade}`}>
@@ -120,6 +114,17 @@ export function ReportView({ report }: { report: Report }) {
               );
             })}
           </div>
+
+          {report.flags.length > 0 ? (
+            <div className="flags-row" aria-label="Detected resume flags">
+              {report.flags.map((f) => (
+                <span key={f.id} className={`flag-pill ${f.severity}`}>
+                  {f.label}
+                  <b>{f.count}</b>
+                </span>
+              ))}
+            </div>
+          ) : null}
 
           <div className="block-title">
             <h2>The receipts</h2>

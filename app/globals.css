@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 :root {
   --ink: #0a0908;
   --ink-2: #100e0c;
@@ -422,6 +417,7 @@ button {
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--ink-3);
+  aspect-ratio: 1200 / 630;
 }
 
 .share-preview img {
@@ -493,6 +489,21 @@ button {
 
 .paste-area::placeholder {
   color: #6f675d;
+}
+
+.paste-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #7b7266;
+}
+
+.paste-meta.over {
+  color: #ffb4b4;
 }
 
 .tone-row {
@@ -1086,6 +1097,44 @@ button {
   animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.45s;
 }
 
+.flags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.flag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid rgba(27, 22, 17, 0.16);
+  background: rgba(27, 22, 17, 0.045);
+  color: #4f4437;
+}
+
+.flag-pill b {
+  font-weight: 700;
+}
+
+.flag-pill.fatal {
+  border-color: rgba(179, 19, 27, 0.35);
+  background: rgba(179, 19, 27, 0.08);
+  color: var(--crimson);
+}
+
+.flag-pill.medium {
+  border-color: rgba(154, 91, 19, 0.35);
+  background: rgba(154, 91, 19, 0.08);
+  color: #824b0d;
+}
+
 @keyframes grow {
   from {
     transform: scaleX(0);
@@ -1415,6 +1464,18 @@ button {
 
 .link-danger:hover {
   color: #ff9d9d;
+}
+
+.delete-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.delete-error {
+  color: #ffb4b4;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 /* ---------- overlay ---------- */

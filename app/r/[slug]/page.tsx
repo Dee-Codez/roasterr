@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ReportView } from "@/components/report-view";
+import { isSeedSlug } from "@/lib/seed";
 import { getReport } from "@/lib/store";
+import { percentileLabel } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,13 +18,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const title = `${report.score}/100 — ${report.headline}`;
-  const description = `${report.verdict} Grade: ${report.grade}. Worse than ${report.percentile}% of resumes.`;
+  const description = `${report.verdict} Grade: ${report.grade}. ${percentileLabel(report.score, report.percentile)}.`;
   const image = `/og/r/${slug}?format=wide`;
   const imageAlt = `RoastErr report card: ${report.score}/100, grade ${report.grade}. ${report.verdict}`;
 
   return {
     title,
     description,
+    ...(!isSeedSlug(slug) ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title,
       description,

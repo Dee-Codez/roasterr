@@ -56,3 +56,10 @@ export const TONE_LABEL: Record<Tone, string> = {
   savage: "Savage",
   nightmare: "HR's Nightmare",
 };
+
+export function percentileLabel(score: number, percentile: number): string {
+  if (score >= 70) {
+    return `Better than ${100 - percentile}% of resumes`;
+  }
+  return `Worse than ${percentile}% of resumes`;
+}

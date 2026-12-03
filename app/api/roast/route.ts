@@ -9,7 +9,7 @@ import {
   MAX_CHARS,
   MIN_CHARS,
 } from "@/lib/parse";
-import { saveReport } from "@/lib/store";
+import { hashDeleteToken, saveReport } from "@/lib/store";
 import type { Tone } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -45,8 +45,9 @@ function limited(ip: string): boolean {
 
 function clientIp(req: Request): string {
   return (
+    req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
     "local"
   );
 }
@@ -65,10 +66,11 @@ export async function POST(req: Request) {
 
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (declared > MAX_BYTES + 250_000) {
-    return json({ error: "That upload is too large. Keep it under 5MB." }, 413);
+    return json({ error: "That upload is too large. Keep it under 4MB." }, 413);
   }
 
   let text = "";
+  let pages: number | undefined;
   let tone: Tone = "savage";
 
   try {
@@ -82,12 +84,18 @@ export async function POST(req: Request) {
 
       const file = form.get("file");
       if (file && typeof file !== "string") {
-        text = (await extractResume(file)).text;
+        const extracted = await extractResume(file);
+        text = extracted.text;
+        pages = extracted.pages;
       } else {
         text = cleanText(String(form.get("text") ?? ""));
       }
     } else {
-      const body = (await req.json()) as { text?: string; tone?: Tone };
+      const rawBody = await req.text();
+      if (rawBody.length > MAX_CHARS * 4) {
+        return json({ error: "That payload is too large." }, 413);
+      }
+      const body = JSON.parse(rawBody) as { text?: string; tone?: Tone };
       text = cleanText(String(body.text ?? ""));
       if (body.tone && TONES.includes(body.tone)) tone = body.tone;
     }
@@ -112,11 +120,19 @@ export async function POST(req: Request) {
   if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS);
 
   const slug = randomBytes(5).toString("hex");
-  const base = analyze(text, tone);
+  const deleteToken = randomBytes(16).toString("hex");
+  const base = analyze(text, tone, { pages });
   const ai = await roastWithAI(text, tone, base);
-  const report = buildReport({ slug, text, tone, ai });
+  const report = buildReport({ slug, text, tone, ai, pages });
 
-  await saveReport(report);
+  try {
+    await saveReport(report, hashDeleteToken(deleteToken));
+  } catch {
+    return json(
+      { error: "We couldn't save your roast right now. Please try again in a moment." },
+      503,
+    );
+  }
 
-  return json({ slug, report });
+  return json({ slug, report, deleteToken });
 }

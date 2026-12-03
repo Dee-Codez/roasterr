@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Analysis } from "./analyze";
+import { MAX_CHARS } from "./parse";
 import type { AiRoast } from "./report";
 import type { Tone } from "./types";
 
@@ -61,25 +62,30 @@ function selectedProvider(): Provider | null {
   return groq ?? gemini;
 }
 
-function squash(s: string): string {
+export function squash(s: string): string {
   return s
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
-function redact(s: string): string {
+const SCHEMELESS_LINK_RE =
+  /\b(?:www\.|(?:linkedin\.com|github\.com|gitlab\.com|bitbucket\.org|twitter\.com|x\.com|medium\.com|behance\.net|dribbble\.com|kaggle\.com|huggingface\.co)\/)\S+/gi;
+
+export function redact(s: string): string {
   return s
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]")
     .replace(/https?:\/\/\S+/gi, "[link]")
+    .replace(SCHEMELESS_LINK_RE, "[link]")
     .replace(/\+?\d[\d\s().-]{7,}\d/g, (m) =>
       m.replace(/\D/g, "").length >= 9 ? "[phone]" : m,
     );
 }
 
-function hasContactDetails(s: string): boolean {
+export function hasContactDetails(s: string): boolean {
   if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(s)) return true;
   if (/https?:\/\/|www\./i.test(s)) return true;
+  if (new RegExp(SCHEMELESS_LINK_RE.source, "i").test(s)) return true;
   const runs = s.match(/\+?\d[\d\s().-]{7,}\d/g) ?? [];
   return runs.some((m) => m.replace(/\D/g, "").length >= 9);
 }
@@ -227,7 +233,8 @@ export async function roastWithAI(
   const provider = selectedProvider();
   if (!provider) return null;
 
-  const resume = redact(text).slice(0, 16000);
+  const redacted = redact(text);
+  const resume = redacted.slice(0, MAX_CHARS);
 
   const system = [
     "You are RoastErr, a brutally funny resume roaster.",
@@ -286,13 +293,16 @@ Return ONLY valid JSON in this shape:
     }
 
     const haystack = squash(text);
+    const redactedHaystack = squash(redacted);
     const seen = new Set<string>();
     const burns = parsed.data.burns
       .map((b) => ({ ...b, quote: tidyQuote(b.quote) }))
       .filter((b) => {
         const needle = squash(b.quote);
         if (needle.length < 12) return false;
-        if (!haystack.includes(needle)) return false;
+        if (!haystack.includes(needle) && !redactedHaystack.includes(needle)) {
+          return false;
+        }
         if (seen.has(needle)) return false;
         // Never publish a quote that carries contact details.
         if (hasContactDetails(b.quote)) return false;

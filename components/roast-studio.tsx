@@ -14,6 +14,8 @@ import { TONE_LABEL, type Tone } from "@/lib/types";
 import { RoastOverlay } from "./roast-overlay";
 
 const TONES: Tone[] = ["mild", "savage", "nightmare"];
+const CLIENT_MAX_BYTES = 4 * 1024 * 1024;
+const CLIENT_MAX_CHARS = 20_000;
 
 function prettySize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -34,6 +36,10 @@ export function RoastStudio() {
 
   function chooseFile(f: File | null | undefined) {
     if (!f) return;
+    if (f.size > CLIENT_MAX_BYTES) {
+      setError("That file is over 4MB. A resume, not a memoir.");
+      return;
+    }
     setFile(f);
     setMode("file");
     setError("");
@@ -62,8 +68,10 @@ export function RoastStudio() {
       body.append("tone", tone);
 
       const res = await fetch("/api/roast", { method: "POST", body });
-      const data = (await res.json()) as {
+      const raw = await res.text();
+      let data: {
         slug?: string;
+        deleteToken?: string;
         error?: string;
         report?: {
           score: number;
@@ -71,9 +79,17 @@ export function RoastStudio() {
           headline: string;
           createdAt: string;
         };
-      };
+      } = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        // Non-JSON gateway error (e.g. 413 payload too large)
+      }
 
       if (!res.ok || !data.slug) {
+        if (res.status === 413) {
+          throw new Error("That upload is too large. Keep it under 4MB.");
+        }
         throw new Error(data.error ?? "Something went wrong. Try again.");
       }
 
@@ -84,6 +100,7 @@ export function RoastStudio() {
           grade: data.report.grade,
           headline: data.report.headline,
           at: data.report.createdAt,
+          deleteToken: data.deleteToken,
         });
       }
 
@@ -173,14 +190,14 @@ export function RoastStudio() {
                   <UploadCloud size={22} aria-hidden="true" />
                 </div>
                 <div className="dz-title">Drop your resume here</div>
-                <div className="dz-hint">PDF or DOCX · up to 5MB · or click to browse</div>
+                <div className="dz-hint">PDF or DOCX · up to 4MB · or click to browse</div>
               </>
             )}
           </div>
           <input
             ref={inputRef}
             type="file"
-            accept=".pdf,.docx,.txt,.md,application/pdf,text/plain"
+            accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
             hidden
             onChange={(e) => chooseFile(e.target.files?.[0])}
           />
@@ -192,17 +209,29 @@ export function RoastStudio() {
           </p>
         </>
       ) : (
-        <textarea
-          className="paste-area"
-          aria-label="Resume text"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setError("");
-          }}
-          placeholder={"Paste your resume here.\n\nName, contact, summary, experience, skills…"}
-          spellCheck={false}
-        />
+        <>
+          <textarea
+            className="paste-area"
+            aria-label="Resume text"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setError("");
+            }}
+            placeholder={"Paste your resume here.\n\nName, contact, summary, experience, skills…"}
+            spellCheck={false}
+          />
+          <div className={`paste-meta${text.length > CLIENT_MAX_CHARS ? " over" : ""}`}>
+            <span>
+              {text.length > CLIENT_MAX_CHARS
+                ? `Over ${CLIENT_MAX_CHARS.toLocaleString()} chars — extra text will be trimmed`
+                : "Plain text works great"}
+            </span>
+            <span>
+              {text.length.toLocaleString()} / {CLIENT_MAX_CHARS.toLocaleString()}
+            </span>
+          </div>
+        </>
       )}
 
       <div className="tone-row">

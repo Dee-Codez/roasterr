@@ -227,7 +227,6 @@ const STOPWORDS = new Set([
   "without",
   "across",
   "other",
-  "other",
 ]);
 
 const HEADING_RE =
@@ -275,9 +274,15 @@ function firstWord(s: string): string {
   return (s.match(/^[A-Za-z]+/)?.[0] ?? "").toLowerCase();
 }
 
-function hasMetric(s: string): boolean {
-  const cleaned = s.replace(/\b(19|20)\d{2}\b/g, " ");
-  return /(\d+(?:\.\d+)?\s?%|\$\s?\d|\b\d{2,}\b|\b\d+(?:\.\d+)?\s?(?:x|k|m|bn)\b|\b(?:million|billion|thousand)\b)/i.test(
+export function hasMetric(s: string): boolean {
+  const cleaned = s
+    .replace(/\b(19|20)\d{2}\b/g, " ")
+    .replace(
+      /\b(?:python|node(?:\.js)?|react|next(?:\.js)?|angular|vue|java|go|rust|ios|android|windows|ubuntu|debian|iso|http|tls|ssl|oauth|sha)\s*v?\d+(?:\.\d+)*\b/gi,
+      " ",
+    )
+    .replace(/\bv\d+\.\d+(?:\.\d+)?\b/gi, " ");
+  return /(\d+(?:\.\d+)?\s?%|[$€£₹]\s?\d|\b(?:USD|EUR|GBP|INR)\s*\d|\b\d{2,}\b|\b\d+\s*\+|\b\d+(?:\.\d+)?\s*(?:x|k|m|bn|ms|s|sec|secs|min|mins|hr|hrs|hour|hours|day|days|week|weeks|month|months|year|years|team|teams|engineers|devs|developers|people|users|clients|customers|projects|products|services|releases|countries|stores)\b|\b(?:million|billion|thousand)\b)/i.test(
     cleaned,
   );
 }
@@ -294,11 +299,20 @@ function findLine(lines: string[], re: RegExp): string {
 /* parsing                                                            */
 /* ------------------------------------------------------------------ */
 
+function cleanHeading(line: string): string {
+  return line
+    .replace(/^[\s#*•\-–—]+/, "")
+    .replace(/^(?:\d+|[ivx]+)[.)]\s+/i, "")
+    .replace(/[:•]+$/g, "")
+    .replace(/[:•]/g, "")
+    .trim();
+}
+
 function parseSections(lines: string[]): Record<string, string[]> {
   const sections: Record<string, string[]> = { header: [] };
   let current = "header";
   for (const line of lines) {
-    const clean = line.replace(/[:•]/g, "").trim();
+    const clean = cleanHeading(line);
     if (clean.length < 40 && HEADING_RE.test(clean)) {
       current = clean.toLowerCase().replace(/\s+/g, " ");
       sections[current] ??= [];
@@ -313,36 +327,54 @@ function collectBullets(lines: string[]): { text: string; section: string }[] {
   const out: { text: string; section: string }[] = [];
   let section = "header";
   let lastWasRole = false;
+  let lastWasBullet = false;
 
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
 
-    const heading = line.replace(/[:]/g, "").trim();
+    const heading = cleanHeading(line);
     if (heading.length < 40 && HEADING_RE.test(heading)) {
       section = heading.toLowerCase();
       lastWasRole = false;
+      lastWasBullet = false;
       continue;
     }
 
     if (BULLET_RE.test(raw)) {
       out.push({ text: line.replace(BULLET_RE, "").trim(), section });
       lastWasRole = false;
+      lastWasBullet = true;
       continue;
     }
 
-    if (!/experience|employment/.test(section)) continue;
+    if (!/experience|employment/.test(section)) {
+      lastWasBullet = false;
+      continue;
+    }
 
     const looksLikeRole = /\|/.test(line) || /\b(19|20)\d{2}\b/.test(line);
     if (looksLikeRole) {
       lastWasRole = true;
+      lastWasBullet = false;
       continue;
     }
 
     const startsVerb = VERB_STARTS.has(firstWord(line));
+    if (
+      lastWasBullet &&
+      out.length > 0 &&
+      !startsVerb &&
+      (!/^[A-Z]/.test(line) || line.length <= 55)
+    ) {
+      out[out.length - 1].text = `${out[out.length - 1].text} ${line}`;
+      continue;
+    }
+
     if (line.length > 55 || startsVerb || lastWasRole) {
       out.push({ text: line, section });
       lastWasRole = false;
+      lastWasBullet = true;
     }
   }
 
@@ -534,6 +566,7 @@ const SEV: Record<string, Severity> = {
   weak: "medium",
   summary: "fatal",
   skills: "medium",
+  filler: "medium",
   nosummary: "medium",
   references: "fatal",
   first: "mild",
@@ -603,7 +636,11 @@ const HEADLINES: Record<string, string> = {
 /* main                                                               */
 /* ------------------------------------------------------------------ */
 
-export function analyze(raw: string, tone: Tone): Analysis {
+export function analyze(
+  raw: string,
+  tone: Tone,
+  opts?: { pages?: number },
+): Analysis {
   const text = raw
     .replace(/\u0000/g, "")
     .replace(/\r\n?/g, "\n")
@@ -661,8 +698,18 @@ export function analyze(raw: string, tone: Tone): Analysis {
   const buzzHits = BUZZWORDS.filter((b) =>
     new RegExp(`\\b${escapeRe(b)}\\b`, "i").test(text),
   );
-  const clicheHits = CLICHES.filter((c) => lower.includes(c));
-  const vagueHits = VAGUE.filter((v) => lower.includes(v));
+  const buzzSet = new Set(buzzHits);
+  const clicheHits = CLICHES.filter((c) =>
+    new RegExp(`\\b${escapeRe(c)}\\b`, "i").test(text),
+  );
+  const uniqueClicheHits = clicheHits.filter((c) => !buzzSet.has(c));
+  const clicheSet = new Set(clicheHits);
+  const vagueHits = VAGUE.filter((v) =>
+    new RegExp(`\\b${escapeRe(v)}\\b`, "i").test(text),
+  );
+  const uniqueVagueHits = vagueHits.filter(
+    (v) => !buzzSet.has(v) && !clicheSet.has(v),
+  );
   const weakHits = WEAK_VERBS.filter((v) =>
     new RegExp(`\\b${escapeRe(v)}\\b`, "i").test(text),
   );
@@ -724,8 +771,8 @@ export function analyze(raw: string, tone: Tone): Analysis {
     Math.round(
       20 -
         buzzHits.length * 2.4 -
-        clicheHits.length * 1.4 -
-        vagueHits.length * 1.8,
+        uniqueClicheHits.length * 1.4 -
+        uniqueVagueHits.length * 1.8,
     ),
     0,
     20,
@@ -1038,7 +1085,7 @@ export function analyze(raw: string, tone: Tone): Analysis {
     name: nameLine ? nameLine.replace(/\s+/g, " ") : "Your Resume",
     role: roleLine ?? "",
     words,
-    pages: Math.max(1, Math.ceil(words / 450)),
+    pages: opts?.pages ? Math.max(1, opts.pages) : Math.max(1, Math.ceil(words / 450)),
     chars: text.length,
   };
 
@@ -1100,7 +1147,7 @@ function sectionFor(lines: string[], line: string): string {
   if (!line) return "Resume";
   let current = "Header";
   for (const l of lines) {
-    const clean = l.replace(/[:•]/g, "").trim();
+    const clean = cleanHeading(l);
     if (clean.length < 40 && HEADING_RE.test(clean)) {
       current = clean;
     }

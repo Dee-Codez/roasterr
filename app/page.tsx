@@ -8,7 +8,7 @@ import { YourRoasts } from "@/components/your-roasts";
 import { getSeedReports } from "@/lib/seed";
 import { listRecentReports } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 function shortQuote(s: string, n = 92): string {
   if (s.length <= n) return s;
