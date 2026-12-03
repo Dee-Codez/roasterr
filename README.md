@@ -2,7 +2,7 @@
 
 **Roast my resume.** Upload a resume, get a score out of 100, a grade, and every lazy line quoted back to you.
 
-**Live:** https://roasterr-ten.vercel.app
+**Live:** https://roasterr.debam.in
 
 V1 of the viral loop: upload → roast → share card → friend checks their score.
 
@@ -59,7 +59,7 @@ Public reads are limited to `is_public = true and deleted_at is null`; owners ca
 ## Deployment
 
 - **GitHub:** https://github.com/Dee-Codez/roasterr (private)
-- **Vercel:** https://roasterr-ten.vercel.app, linked to `main`; pushes auto-deploy.
+- **Vercel:** https://roasterr.debam.in (custom domain on `debam.in`) · project alias `roasterr-ten.vercel.app`; linked to `main`, so pushes auto-deploy.
 - **Vercel env:** `AI_PROVIDER`, `GROQ_API_KEY`, `GROQ_MODEL`, `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`.
 - Functions run in `syd1`, next to the Supabase `ap-southeast-2` database. The OG route traces `assets/` so the share-card fonts deploy with the function.
 
