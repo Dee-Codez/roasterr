@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const instrument = localFont({
@@ -61,6 +62,7 @@ export default function RootLayout({
       <body>
         {children}
         <div className="grain" aria-hidden="true" />
+        <Analytics />
       </body>
     </html>
   );
