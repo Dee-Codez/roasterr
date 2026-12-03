@@ -29,11 +29,11 @@ export const metadata: Metadata = {
       "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.",
     images: [
       {
-        url: "/og/home.png",
+        url: "/og/home.jpg",
         width: 1200,
         height: 630,
-        alt: "RoastErr report card showing a 40/100 score, grade D-, and a cited resume burn.",
-        type: "image/png",
+        alt: "RoastErr landing page with the headline Roast my resume and a resume upload box.",
+        type: "image/jpeg",
       },
     ],
   },
@@ -44,10 +44,10 @@ export const metadata: Metadata = {
       "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.",
     images: [
       {
-        url: "/og/home.png",
+        url: "/og/home.jpg",
         width: 1200,
         height: 630,
-        alt: "RoastErr report card showing a 40/100 score, grade D-, and a cited resume burn.",
+        alt: "RoastErr landing page with the headline Roast my resume and a resume upload box.",
       },
     ],
   },
