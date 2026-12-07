@@ -32,7 +32,14 @@ Open http://localhost:3000.
 | `lib/parse.ts` | PDF (`unpdf`), DOCX (`mammoth`), text |
 | `lib/store.ts` | Supabase Postgres store, JSON file fallback in `.data/` |
 | `lib/db.ts` | Postgres pool for the pooled Supabase connection |
+| `lib/seo.ts` | Canonical origin + Open Graph / Twitter card metadata |
 | `supabase/schema.sql` | Production table + RLS for P1 accounts |
+
+## Social cards
+
+`/` and `/privacy` share the static landing-page card at `public/og/landing-v1.jpg` (1200×630). Each roast report generates its own card at `/og/r/[slug]`. `lib/seo.ts` resolves the canonical origin from `NEXT_PUBLIC_SITE_URL`, then Vercel's production URL, then `https://roasterr.debam.in` — never localhost — so X/Twitter, Facebook, LinkedIn, WhatsApp, Slack and Discord always receive absolute image URLs.
+
+The landing card's filename is versioned on purpose. X caches a card by its image URL for about a week and retired the Card Validator, so changing the artwork without changing the URL leaves a stale preview. Bump `landing-vN.jpg` whenever the image changes. Report cards carry a `v` cache-buster for the same reason.
 
 ## The roast engine
 

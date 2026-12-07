@@ -4,6 +4,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ReportView } from "@/components/report-view";
 import { isSeedSlug } from "@/lib/seed";
+import { reportCardImage, SITE_NAME, TWITTER_HANDLE } from "@/lib/seo";
 import { getReport } from "@/lib/store";
 import { percentileLabel } from "@/lib/types";
 
@@ -19,24 +20,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = `${report.score}/100 — ${report.headline}`;
   const description = `${report.verdict} Grade: ${report.grade}. ${percentileLabel(report.score, report.percentile)}.`;
-  const image = `/og/r/${slug}?format=wide`;
   const imageAlt = `RoastErr report card: ${report.score}/100, grade ${report.grade}. ${report.verdict}`;
+  const path = `/r/${slug}`;
 
   return {
     title,
     description,
+    alternates: { canonical: path },
     ...(!isSeedSlug(slug) ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
+      type: "article",
+      url: path,
+      siteName: SITE_NAME,
+      locale: "en_US",
       title,
       description,
-      type: "article",
-      images: [{ url: image, width: 1200, height: 630, alt: imageAlt }],
+      images: [reportCardImage(slug, imageAlt)],
     },
     twitter: {
       card: "summary_large_image",
+      site: TWITTER_HANDLE,
+      creator: TWITTER_HANDLE,
       title,
       description,
-      images: [{ url: image, width: 1200, height: 630, alt: imageAlt }],
+      images: [reportCardImage(slug, imageAlt)],
     },
   };
 }

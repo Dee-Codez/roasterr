@@ -1,10 +1,31 @@
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { LANDING_CARD, SITE_NAME, TWITTER_HANDLE } from "@/lib/seo";
+
+const description = "What RoastErr stores, what it doesn't, and how to delete it.";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What RoastErr stores, what it doesn't, and how to delete it.",
+  description,
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    type: "website",
+    url: "/privacy",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: "Privacy · RoastErr",
+    description,
+    images: [LANDING_CARD],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: TWITTER_HANDLE,
+    creator: TWITTER_HANDLE,
+    title: "Privacy · RoastErr",
+    description,
+    images: [LANDING_CARD],
+  },
 };
 
 export default function PrivacyPage() {

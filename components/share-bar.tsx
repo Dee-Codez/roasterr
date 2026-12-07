@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Copy, Download, Link2 } from "lucide-react";
+import { reportCardUrl } from "@/lib/seo";
 import type { Report } from "@/lib/types";
 
 function XIcon() {
@@ -52,13 +53,13 @@ export function ShareBar({ report }: { report: Report }) {
 
       <div className="share-preview">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/og/r/${report.slug}?format=wide`} alt="Share card preview" loading="lazy" />
+        <img src={reportCardUrl(report.slug)} alt="Share card preview" loading="lazy" />
       </div>
 
       <div className="share-actions">
         <a
           className="btn btn-ember"
-          href={`/og/r/${report.slug}?format=square&download=1`}
+          href={reportCardUrl(report.slug, { format: "square", download: true })}
           download
         >
           <Download size={15} aria-hidden="true" /> Download card

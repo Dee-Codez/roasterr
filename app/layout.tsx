@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
+import {
+  LANDING_CARD,
+  SHARE_DESCRIPTION,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_ROBOTS,
+  SITE_TITLE,
+  SITE_URL,
+  TWITTER_HANDLE,
+} from "@/lib/seo";
 import "./globals.css";
 
 const instrument = localFont({
@@ -12,45 +22,32 @@ const instrument = localFont({
   display: "swap",
 });
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(site),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "RoastErr — Roast my resume",
-    template: "%s · RoastErr",
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "Drop your resume. Get a score out of 100, a grade you'll want to hide, and every lazy line quoted back to you. No signup. No mercy.",
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  robots: SITE_ROBOTS,
   openGraph: {
     type: "website",
-    siteName: "RoastErr",
-    title: "RoastErr — Roast my resume",
-    description:
-      "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.",
-    images: [
-      {
-        url: "/og/home.jpg",
-        width: 1200,
-        height: 630,
-        alt: "RoastErr landing page with the headline Roast my resume and a resume upload box.",
-        type: "image/jpeg",
-      },
-    ],
+    url: "/",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: SITE_TITLE,
+    description: SHARE_DESCRIPTION,
+    images: [LANDING_CARD],
   },
   twitter: {
     card: "summary_large_image",
-    title: "RoastErr — Roast my resume",
-    description:
-      "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.",
-    images: [
-      {
-        url: "/og/home.jpg",
-        width: 1200,
-        height: 630,
-        alt: "RoastErr landing page with the headline Roast my resume and a resume upload box.",
-      },
-    ],
+    site: TWITTER_HANDLE,
+    creator: TWITTER_HANDLE,
+    title: SITE_TITLE,
+    description: SHARE_DESCRIPTION,
+    images: [LANDING_CARD],
   },
 };
 
