@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Flame, Quote, Wrench } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { HomeJsonLd } from "@/components/structured-data";
 import { RoastStudio } from "@/components/roast-studio";
 import { Ticker } from "@/components/ticker";
 import { YourRoasts } from "@/components/your-roasts";
@@ -34,6 +35,7 @@ export default async function Home() {
 
   return (
     <>
+      <HomeJsonLd />
       <SiteNav />
 
       <main>

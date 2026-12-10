@@ -10,9 +10,16 @@ import type { Metadata } from "next";
  */
 const CANONICAL_ORIGIN = "https://roasterr.debam.in";
 
+const isLocalOrigin = (value: string) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/i.test(value);
+
 function resolveSiteUrl(): string {
+  // `.env.local` sets NEXT_PUBLIC_SITE_URL to localhost for dev. A localhost
+  // value must never reach canonical tags, robots.txt or the sitemap, so it is
+  // treated as absent.
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
   const candidate =
-    process.env.NEXT_PUBLIC_SITE_URL ||
+    (configured && !isLocalOrigin(configured) ? configured : "") ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : CANONICAL_ORIGIN);
@@ -28,11 +35,11 @@ export const SITE_URL = resolveSiteUrl();
 export const SITE_NAME = "RoastErr";
 
 /** Personal handle behind the project, shown as `twitter:site` / `twitter:creator`. */
-export const TWITTER_HANDLE = "@DeeCodez";
+export const TWITTER_HANDLE = "@Dee_Codez";
 
-export const SITE_TITLE = "RoastErr — Roast my resume";
+export const SITE_TITLE = "Roast my resume — free AI resume roast | RoastErr";
 export const SITE_DESCRIPTION =
-  "Drop your resume. Get a score out of 100, a grade you'll want to hide, and every lazy line quoted back to you. No signup. No mercy.";
+  "Drop in your resume. Get a score out of 100, a letter grade, and every lazy line quoted back with the fix. Free, no signup, twenty seconds.";
 export const SHARE_DESCRIPTION =
   "A score out of 100, a grade you'll want to hide, and every lazy line quoted back to you.";
 
@@ -79,6 +86,15 @@ export function reportCardImage(slug: string, alt: string) {
     alt,
   } as const;
 }
+
+/**
+ * Google Search Console token for the URL-prefix property
+ * (https://roasterr.debam.in). The token is public — it ships in the page head
+ * — so it is embedded as the default and can be overridden per environment.
+ */
+export const GOOGLE_VERIFICATION =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ??
+  "6yJOKmaW1MH6U2A2AHhb8YOqdRqDm3b7f0vqKM0Rrlw";
 
 /** Crawlers may use the full-size card in search results and previews. */
 export const SITE_ROBOTS: Metadata["robots"] = {

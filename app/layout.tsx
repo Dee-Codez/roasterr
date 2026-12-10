@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import {
+  GOOGLE_VERIFICATION,
   LANDING_CARD,
   SHARE_DESCRIPTION,
   SITE_DESCRIPTION,
@@ -11,6 +12,7 @@ import {
   SITE_URL,
   TWITTER_HANDLE,
 } from "@/lib/seo";
+import { SiteJsonLd } from "@/components/structured-data";
 import "./globals.css";
 
 const instrument = localFont({
@@ -32,6 +34,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   robots: SITE_ROBOTS,
+  verification: GOOGLE_VERIFICATION ? { google: GOOGLE_VERIFICATION } : undefined,
   openGraph: {
     type: "website",
     url: "/",
@@ -57,6 +60,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={instrument.variable}>
       <body>
+        <SiteJsonLd />
         {children}
         <div className="grain" aria-hidden="true" />
         <Analytics />

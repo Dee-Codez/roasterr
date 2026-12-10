@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
 import { getSeedReports } from "@/lib/seed";
+import { SITE_URL } from "@/lib/seo";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const site = SITE_URL;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const reports = getSeedReports();
 
   return [
-    { url: site, changeFrequency: "daily", priority: 1 },
+    { url: site, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
     { url: `${site}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     ...reports.map((r) => ({
       url: `${site}/r/${r.slug}`,
